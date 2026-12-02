@@ -1,0 +1,23 @@
+{
+  "name": "telegram-mini-app-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c cyan,magenta \"npm --workspace=backend run dev\" \"npm --workspace=frontend run dev\"",
+    "dev:backend": "npm --workspace=backend run dev",
+    "dev:frontend": "npm --workspace=frontend run dev",
+    "build": "npm --workspace=backend run build && npm --workspace=frontend run build",
+    "db:generate": "npm --workspace=backend run db:generate",
+    "db:push": "npm --workspace=backend run db:push",
+    "db:seed": "npm --workspace=backend run db:seed",
+    "db:setup": "npm run db:generate && npm run db:push && npm run db:seed",
+    "test": "npm --workspace=backend run test"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
