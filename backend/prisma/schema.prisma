@@ -8,7 +8,7 @@ generator client {
 //   2. Update `DATABASE_URL` in .env to a PostgreSQL connection string
 //   3. Run `npx prisma generate && npx prisma migrate deploy`
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
