@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
+  Check,
+  Copy,
+  Send,
+  Trophy,
+  Users,
+  Wallet,
+} from 'lucide-react';
+import {
   claimSquadMilestone,
   fetchFriendsSummary,
   fetchLeaderboard,
@@ -11,6 +19,7 @@ import {
   notificationOccurred,
   openTelegramLink,
 } from '../lib/telegram';
+import { Coin3D, RankMedal3D, Trophy3D } from './GameIcons';
 import type {
   FriendsSummaryResponse,
   LeaderboardResponse,
@@ -37,11 +46,21 @@ const METHOD_LABELS: Record<WithdrawMethod, string> = {
 };
 
 const STATUS_BADGE: Record<WithdrawStatus, string> = {
-  PENDING: 'bg-amber-500/15 text-amber-300 ring-amber-500/30',
-  APPROVED: 'bg-sky-500/15 text-sky-300 ring-sky-500/30',
-  PAID: 'bg-emerald-500/15 text-emerald-300 ring-emerald-500/30',
-  REJECTED: 'bg-rose-500/15 text-rose-300 ring-rose-500/30',
+  PENDING: 'border-amber-400/35 bg-amber-500/15 text-amber-300',
+  APPROVED: 'border-sky-400/35 bg-sky-500/15 text-sky-300',
+  PAID: 'border-emerald-400/35 bg-emerald-500/15 text-emerald-300',
+  REJECTED: 'border-rose-400/35 bg-rose-500/15 text-rose-300',
 };
+
+const SUB_TABS: Array<{
+  id: FriendsSubTab;
+  label: string;
+  Icon: typeof Users;
+}> = [
+  { id: 'friends', label: 'Friends', Icon: Users },
+  { id: 'leaderboard', label: 'Top 50', Icon: Trophy },
+  { id: 'wallet', label: 'Wallet', Icon: Wallet },
+];
 
 export function FriendsTab({
   initData,
@@ -167,7 +186,7 @@ export function FriendsTab({
       onUserUpdate(res.user);
       notificationOccurred('success');
       onToast(
-        `🎉 Squad Milestone (${target} active) claimed! +${res.pointsAwarded} pts`,
+        `Squad Milestone (${target} active) claimed! +${res.pointsAwarded} pts`,
         'success'
       );
       await loadFriends();
@@ -233,112 +252,124 @@ export function FriendsTab({
 
   return (
     <div className="space-y-4">
-      {/* 3 Sub-Tabs */}
-      <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-slate-800 bg-slate-900/80 p-1.5">
-        {(
-          [
-            { id: 'friends', label: '👥 Friends' },
-            { id: 'leaderboard', label: '🏆 Top 50' },
-            { id: 'wallet', label: '💎 Wallet' },
-          ] as const
-        ).map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => handleSubTabChange(item.id)}
-            className={`rounded-xl py-2 text-xs font-bold transition-all ${
-              subTab === item.id
-                ? 'bg-sky-500 text-slate-950 shadow-md shadow-sky-500/20'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            {item.label}
-          </button>
-        ))}
+      {/* 3 Glass Sub-Tabs */}
+      <div className="glass-card grid grid-cols-3 gap-1.5 rounded-2xl p-1.5">
+        {SUB_TABS.map(({ id, label, Icon }) => {
+          const isActive = subTab === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => handleSubTabChange(id)}
+              className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-extrabold transition-all ${
+                isActive
+                  ? 'btn-3d-primary'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              <span>{label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* SUB-TAB 1: FRIENDS */}
       {subTab === 'friends' && (
         <div className="space-y-4">
           {loadingFriends && !friendsData ? (
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-8 text-center">
-              <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-sky-400 border-t-transparent" />
-              <p className="mt-3 text-xs text-slate-400">
-                Loading referral squad...
-              </p>
+            <div className="glass-card space-y-4 rounded-3xl p-5">
+              <div className="skeleton-shimmer h-5 w-40 rounded-lg" />
+              <div className="grid grid-cols-3 gap-2">
+                {[1, 2, 3].map((n) => (
+                  <div key={n} className="skeleton-shimmer h-16 rounded-2xl" />
+                ))}
+              </div>
+              <div className="skeleton-shimmer h-12 rounded-2xl" />
             </div>
           ) : (
             friendsData && (
               <>
                 {/* Invite & 10% Commission Card */}
-                <section className="rounded-2xl border border-slate-800 bg-slate-900/85 p-5 shadow-xl">
+                <section className="glass-card rounded-3xl p-5">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h2 className="text-base font-bold text-white">
+                      <h1 className="text-base font-extrabold tracking-tight text-white">
                         Build Your Squad
-                      </h2>
+                      </h1>
                       <p className="mt-0.5 text-xs text-slate-400">
                         Earn +100 pts when a friend completes 1 Quiz or Task +
                         10% lifetime commission!
                       </p>
                     </div>
-                    <span className="shrink-0 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-bold text-emerald-300 ring-1 ring-emerald-500/30">
+                    <span className="shrink-0 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-1 text-xs font-extrabold text-emerald-300">
                       10% Team
                     </span>
                   </div>
 
                   {/* Commission Stats */}
-                  <div className="mt-4 grid grid-cols-3 gap-2">
-                    <div className="rounded-xl bg-slate-950/70 p-3 text-center ring-1 ring-slate-800">
-                      <p className="text-[10px] uppercase text-slate-400">
+                  <div className="mt-4 grid grid-cols-3 gap-2.5">
+                    <div className="glass-subcard rounded-2xl p-3 text-center">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                         Active
                       </p>
-                      <p className="mt-0.5 text-lg font-extrabold text-emerald-400">
+                      <p className="mt-1 text-lg font-extrabold tabular-nums text-emerald-400">
                         {friendsData.activeCount}
                       </p>
                     </div>
-                    <div className="rounded-xl bg-slate-950/70 p-3 text-center ring-1 ring-slate-800">
-                      <p className="text-[10px] uppercase text-slate-400">
+                    <div className="glass-subcard rounded-2xl p-3 text-center">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                         Pending
                       </p>
-                      <p className="mt-0.5 text-lg font-extrabold text-amber-300">
+                      <p className="mt-1 text-lg font-extrabold tabular-nums text-amber-300">
                         {friendsData.pendingCount}
                       </p>
                     </div>
-                    <div className="rounded-xl bg-slate-950/70 p-3 text-center ring-1 ring-slate-800">
-                      <p className="text-[10px] uppercase text-slate-400">
+                    <div className="glass-subcard rounded-2xl p-3 text-center">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                         10% Earned
                       </p>
-                      <p className="mt-0.5 text-lg font-extrabold text-sky-300">
+                      <p className="mt-1 text-lg font-extrabold tabular-nums text-sky-300">
                         {friendsData.referralCommissionEarned}
                       </p>
                     </div>
                   </div>
 
-                  {/* Action Buttons */}
-                  <div className="mt-4 flex gap-2">
+                  {/* 3D Action Buttons */}
+                  <div className="mt-4 flex gap-2.5">
                     <button
                       type="button"
                       onClick={handleInviteViaTelegram}
-                      className="flex-1 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 px-4 py-3 text-xs font-extrabold text-white shadow-lg shadow-sky-500/20 transition active:scale-[0.98]"
+                      className="btn-3d-primary flex flex-1 items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xs font-extrabold"
                     >
-                      ✈️ Invite via Telegram
+                      <Send className="h-4 w-4" />
+                      <span>Invite via Telegram</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => void handleCopyInvite()}
-                      className="rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-3 text-xs font-bold text-slate-100 transition hover:bg-slate-700 active:scale-[0.98]"
+                      className="btn-3d-dark inline-flex items-center justify-center gap-1.5 rounded-2xl px-4 py-3 text-xs font-extrabold"
                     >
-                      {copied ? '✓ Copied' : 'Copy'}
+                      {copied ? (
+                        <>
+                          <Check className="h-4 w-4 text-emerald-400" />
+                          <span className="text-emerald-300">Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-4 w-4" />
+                          <span>Copy</span>
+                        </>
+                      )}
                     </button>
                   </div>
                 </section>
 
                 {/* Squad Milestones */}
-                <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
-                  <h3 className="text-sm font-bold text-white">
+                <section className="glass-card rounded-3xl p-5">
+                  <h2 className="text-sm font-extrabold text-white">
                     Squad Milestones
-                  </h3>
+                  </h2>
                   <div className="mt-3 space-y-3">
                     {friendsData.milestones.map((m) => {
                       const pct = Math.min(
@@ -348,21 +379,23 @@ export function FriendsTab({
                       return (
                         <div
                           key={m.target}
-                          className="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5"
+                          className="glass-subcard rounded-2xl p-3.5"
                         >
                           <div className="flex items-center justify-between gap-2">
                             <div>
-                              <p className="text-xs font-bold text-white">
+                              <p className="text-xs font-extrabold text-white">
                                 {Math.min(friendsData.activeCount, m.target)}/
                                 {m.target} Active Friends
                               </p>
-                              <p className="text-[11px] text-amber-300">
-                                Reward: +{m.rewardPoints} pts
+                              <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-bold text-amber-300">
+                                <Coin3D className="h-3.5 w-3.5" />
+                                <span>Reward: +{m.rewardPoints} pts</span>
                               </p>
                             </div>
                             {m.claimed ? (
-                              <span className="rounded-lg bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-300">
-                                ✓ Claimed
+                              <span className="inline-flex items-center gap-1 rounded-xl border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-extrabold text-emerald-300">
+                                <Check className="h-3.5 w-3.5" />
+                                <span>Claimed</span>
                               </span>
                             ) : (
                               <button
@@ -373,7 +406,9 @@ export function FriendsTab({
                                 onClick={() =>
                                   void handleClaimMilestone(m.target)
                                 }
-                                className="rounded-lg bg-amber-400 px-3 py-1.5 text-xs font-extrabold text-slate-950 transition active:scale-[0.98] disabled:bg-slate-800 disabled:text-slate-500"
+                                className={`rounded-xl px-3.5 py-1.5 text-xs font-extrabold ${
+                                  m.canClaim ? 'btn-3d-gold' : 'btn-3d-dark'
+                                }`}
                               >
                                 {claimingMilestone === m.target
                                   ? '...'
@@ -381,10 +416,14 @@ export function FriendsTab({
                               </button>
                             )}
                           </div>
-                          <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-slate-800">
+                          <div className="mt-2.5 h-2 overflow-hidden rounded-full border border-white/10 bg-slate-900">
                             <div
-                              className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-sky-400 transition-all"
-                              style={{ width: `${pct}%` }}
+                              className="h-full rounded-full transition-all"
+                              style={{
+                                width: `${pct}%`,
+                                background:
+                                  'linear-gradient(90deg, #34d399 0%, #38bdf8 100%)',
+                              }}
                             />
                           </div>
                         </div>
@@ -394,11 +433,11 @@ export function FriendsTab({
                 </section>
 
                 {/* Active & Pending Friends List */}
-                <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
-                  <h3 className="text-sm font-bold text-white">
+                <section className="glass-card rounded-3xl p-5">
+                  <h2 className="text-sm font-extrabold text-white">
                     Invited Friends (
                     {friendsData.activeCount + friendsData.pendingCount})
-                  </h3>
+                  </h2>
 
                   {friendsData.activeCount + friendsData.pendingCount === 0 ? (
                     <p className="mt-3 text-center text-xs text-slate-400">
@@ -412,12 +451,12 @@ export function FriendsTab({
                       ].map((friend) => (
                         <li
                           key={friend.id}
-                          className="flex items-center justify-between rounded-xl border border-slate-800/80 bg-slate-950/60 px-3.5 py-2.5"
+                          className="glass-subcard flex items-center justify-between rounded-2xl px-3.5 py-2.5"
                         >
                           <div className="min-w-0">
-                            <p className="truncate text-xs font-bold text-white">
+                            <p className="truncate text-xs font-extrabold text-white">
                               {friend.firstName}
-                              <span className="ml-1.5 text-[10px] font-medium text-slate-400">
+                              <span className="ml-1.5 text-[10px] font-semibold text-slate-400">
                                 Lv.{friend.level}
                               </span>
                             </p>
@@ -428,10 +467,10 @@ export function FriendsTab({
                             </p>
                           </div>
                           <span
-                            className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold ring-1 ${
+                            className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold ${
                               friend.referralActive
-                                ? 'bg-emerald-500/15 text-emerald-300 ring-emerald-500/30'
-                                : 'bg-amber-500/15 text-amber-300 ring-amber-500/30'
+                                ? 'border-emerald-400/35 bg-emerald-500/15 text-emerald-300'
+                                : 'border-amber-400/35 bg-amber-500/15 text-amber-300'
                             }`}
                           >
                             {friend.referralActive ? 'Active' : 'Pending'}
@@ -451,31 +490,39 @@ export function FriendsTab({
       {subTab === 'leaderboard' && (
         <div className="space-y-4">
           {loadingLeaderboard && !leaderboardData ? (
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-8 text-center">
-              <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-amber-400 border-t-transparent" />
-              <p className="mt-3 text-xs text-slate-400">
-                Loading Weekly Top 50...
-              </p>
+            <div className="glass-card space-y-3 rounded-3xl p-5">
+              <div className="skeleton-shimmer h-16 rounded-2xl" />
+              {[1, 2, 3, 4].map((n) => (
+                <div key={n} className="skeleton-shimmer h-12 rounded-2xl" />
+              ))}
             </div>
           ) : (
             leaderboardData && (
               <>
                 {/* Pinned Your Rank Card */}
-                <section className="rounded-2xl border border-sky-500/35 bg-gradient-to-r from-sky-500/15 to-indigo-500/15 p-4 shadow-lg">
+                <section className="glass-card-gold rounded-3xl p-4">
                   <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-wide text-sky-300">
-                        Your Weekly Rank
-                      </p>
-                      <p className="mt-0.5 text-2xl font-extrabold text-white">
-                        #{leaderboardData.myRank}
-                      </p>
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-300/35 bg-amber-500/15">
+                        <Trophy3D className="h-9 w-9" />
+                      </div>
+                      <div>
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-amber-200/80">
+                          Your Weekly Rank
+                        </p>
+                        <p className="mt-0.5 text-2xl font-extrabold tabular-nums text-white">
+                          #{leaderboardData.myRank}
+                        </p>
+                      </div>
                     </div>
                     <div className="text-right">
-                      <p className="text-xs font-bold text-amber-300">
-                        🪙 {leaderboardData.me.weeklyPoints.toLocaleString()} wk
-                      </p>
-                      <p className="text-[11px] text-slate-400">
+                      <div className="flex items-center justify-end gap-1">
+                        <Coin3D className="h-4 w-4" />
+                        <p className="text-sm font-extrabold tabular-nums text-amber-300">
+                          {leaderboardData.me.weeklyPoints.toLocaleString()} wk
+                        </p>
+                      </div>
+                      <p className="mt-0.5 text-[11px] text-amber-100/70">
                         {leaderboardData.me.points.toLocaleString()} total · Lv.
                         {leaderboardData.me.level}
                       </p>
@@ -484,39 +531,42 @@ export function FriendsTab({
                 </section>
 
                 {/* Top 50 List */}
-                <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
-                  <h3 className="px-1 text-sm font-bold text-white">
+                <section className="glass-card rounded-3xl p-4">
+                  <h2 className="px-1 text-sm font-extrabold text-white">
                     Weekly Top 50
-                  </h3>
+                  </h2>
                   <ul className="mt-3 space-y-2">
                     {leaderboardData.leaderboard.map((entry) => {
                       const isMe = entry.id === leaderboardData.me.id;
-                      const medal =
-                        entry.rank === 1
-                          ? '🥇'
-                          : entry.rank === 2
-                            ? '🥈'
-                            : entry.rank === 3
-                              ? '🥉'
-                              : `#${entry.rank}`;
 
                       return (
                         <li
                           key={entry.id}
-                          className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 ${
+                          className={`flex items-center justify-between rounded-2xl border px-3.5 py-2.5 ${
                             entry.rank <= 3
-                              ? 'border-amber-500/30 bg-amber-500/10'
+                              ? 'border-amber-400/35 bg-amber-500/10'
                               : isMe
-                                ? 'border-sky-500/40 bg-sky-500/10'
-                                : 'border-slate-800/80 bg-slate-950/60'
+                                ? 'border-sky-400/45 bg-sky-500/12'
+                                : 'border-white/8 bg-slate-950/60'
                           }`}
                         >
                           <div className="flex min-w-0 items-center gap-3">
-                            <span className="w-8 shrink-0 text-center text-sm font-extrabold text-amber-300">
-                              {medal}
-                            </span>
+                            <div className="flex w-8 shrink-0 items-center justify-center">
+                              {entry.rank === 1 ||
+                              entry.rank === 2 ||
+                              entry.rank === 3 ? (
+                                <RankMedal3D
+                                  rank={entry.rank}
+                                  className="h-7 w-7"
+                                />
+                              ) : (
+                                <span className="text-xs font-extrabold tabular-nums text-slate-400">
+                                  #{entry.rank}
+                                </span>
+                              )}
+                            </div>
                             <div className="min-w-0">
-                              <p className="truncate text-xs font-bold text-white">
+                              <p className="truncate text-xs font-extrabold text-white">
                                 {entry.firstName}
                                 {isMe && (
                                   <span className="ml-1.5 text-[10px] text-sky-300">
@@ -532,7 +582,7 @@ export function FriendsTab({
                             </div>
                           </div>
                           <div className="shrink-0 text-right">
-                            <p className="text-xs font-extrabold text-amber-300">
+                            <p className="text-xs font-extrabold tabular-nums text-amber-300">
                               {entry.weeklyPoints.toLocaleString()}
                             </p>
                             <p className="text-[10px] text-slate-500">
@@ -554,34 +604,37 @@ export function FriendsTab({
       {subTab === 'wallet' && (
         <div className="space-y-4">
           {loadingWallet && !walletData ? (
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-8 text-center">
-              <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-emerald-400 border-t-transparent" />
-              <p className="mt-3 text-xs text-slate-400">Loading wallet...</p>
+            <div className="glass-card space-y-4 rounded-3xl p-5">
+              <div className="skeleton-shimmer h-20 rounded-2xl" />
+              <div className="skeleton-shimmer h-40 rounded-2xl" />
             </div>
           ) : (
             walletData && (
               <>
                 {/* Balance & Estimated USDT */}
-                <section className="rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/15 via-slate-900 to-slate-900 p-5 shadow-xl">
-                  <div className="flex items-center justify-between">
+                <section className="glass-card-emerald rounded-3xl p-5">
+                  <div className="flex items-center justify-between gap-2">
                     <div>
-                      <p className="text-xs font-medium text-slate-400">
+                      <p className="text-xs font-semibold text-emerald-100/75">
                         Available Balance
                       </p>
-                      <p className="mt-1 text-2xl font-extrabold text-white">
-                        🪙 {walletData.points.toLocaleString()} pts
-                      </p>
+                      <div className="mt-1 flex items-center gap-2">
+                        <Coin3D className="h-7 w-7" />
+                        <p className="text-2xl font-extrabold tabular-nums text-white">
+                          {walletData.points.toLocaleString()} pts
+                        </p>
+                      </div>
                     </div>
                     <div className="text-right">
-                      <p className="text-xs font-medium text-emerald-300/80">
+                      <p className="text-xs font-semibold text-emerald-300/80">
                         Estimated Value
                       </p>
-                      <p className="mt-1 text-xl font-extrabold text-emerald-300">
+                      <p className="mt-1 text-xl font-extrabold tabular-nums text-emerald-300">
                         ≈ ${walletData.estimatedUsdt.toFixed(2)} USDT
                       </p>
                     </div>
                   </div>
-                  <p className="mt-3 text-[11px] text-slate-400">
+                  <p className="mt-3 text-[11px] text-slate-300/80">
                     Rate: {walletData.pointsPerUsdt.toLocaleString()} pts = 1
                     USDT · Min withdraw:{' '}
                     {walletData.minWithdrawPoints.toLocaleString()} pts
@@ -591,11 +644,11 @@ export function FriendsTab({
                 {/* Withdraw Form */}
                 <form
                   onSubmit={(e) => void handleSubmitWithdraw(e)}
-                  className="space-y-3.5 rounded-2xl border border-slate-800 bg-slate-900/85 p-5"
+                  className="glass-card space-y-3.5 rounded-3xl p-5"
                 >
-                  <h3 className="text-sm font-bold text-white">
+                  <h2 className="text-sm font-extrabold text-white">
                     Request Withdrawal
-                  </h3>
+                  </h2>
 
                   {/* Method Selector */}
                   <div className="grid grid-cols-3 gap-2">
@@ -608,10 +661,10 @@ export function FriendsTab({
                           setMethod(m);
                           setWithdrawError(null);
                         }}
-                        className={`rounded-xl border px-2 py-2 text-[11px] font-bold transition ${
+                        className={`rounded-xl border px-2 py-2.5 text-[11px] font-extrabold transition ${
                           method === m
-                            ? 'border-sky-400 bg-sky-500/20 text-sky-200'
-                            : 'border-slate-800 bg-slate-950/70 text-slate-400'
+                            ? 'border-sky-400 bg-sky-500/20 text-sky-100'
+                            : 'border-white/10 bg-slate-950/70 text-slate-400 hover:text-slate-200'
                         }`}
                       >
                         {METHOD_LABELS[m]}
@@ -621,7 +674,7 @@ export function FriendsTab({
 
                   {/* Address Input */}
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-300">
+                    <label className="block text-[11px] font-bold text-slate-300">
                       {METHOD_LABELS[method]} Wallet Address
                     </label>
                     <input
@@ -633,20 +686,20 @@ export function FriendsTab({
                           ? 'T... (34-char TRON address)'
                           : 'EQ... / UQ... (48-char TON address)'
                       }
-                      className="mt-1.5 w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+                      className="mt-1.5 w-full rounded-xl border border-white/12 bg-slate-950/85 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none"
                     />
                   </div>
 
                   {/* Amount Input */}
                   <div>
                     <div className="flex items-center justify-between">
-                      <label className="text-[11px] font-semibold text-slate-300">
+                      <label className="text-[11px] font-bold text-slate-300">
                         Amount (Points)
                       </label>
                       <button
                         type="button"
                         onClick={() => setAmountPoints(String(user.points))}
-                        className="text-[11px] font-bold text-sky-400 hover:text-sky-300"
+                        className="text-[11px] font-extrabold text-sky-400 hover:text-sky-300"
                       >
                         Max ({user.points})
                       </button>
@@ -658,12 +711,12 @@ export function FriendsTab({
                       value={amountPoints}
                       onChange={(e) => setAmountPoints(e.target.value)}
                       placeholder={`Min ${walletData.minWithdrawPoints}`}
-                      className="mt-1.5 w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+                      className="mt-1.5 w-full rounded-xl border border-white/12 bg-slate-950/85 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none"
                     />
                   </div>
 
                   {withdrawError && (
-                    <p className="rounded-lg bg-rose-500/15 px-3 py-2 text-xs text-rose-200 ring-1 ring-rose-500/30">
+                    <p className="rounded-xl border border-rose-500/35 bg-rose-500/15 px-3 py-2 text-xs font-medium text-rose-200">
                       {withdrawError}
                     </p>
                   )}
@@ -671,17 +724,17 @@ export function FriendsTab({
                   <button
                     type="submit"
                     disabled={submittingWithdraw}
-                    className="w-full rounded-xl bg-gradient-to-r from-emerald-500 to-sky-500 px-4 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-emerald-500/20 transition active:scale-[0.98] disabled:opacity-55"
+                    className="btn-3d-emerald w-full rounded-2xl px-4 py-3.5 text-sm font-extrabold"
                   >
                     {submittingWithdraw ? 'Submitting...' : 'Submit Withdraw'}
                   </button>
                 </form>
 
                 {/* Withdraw History */}
-                <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
-                  <h3 className="text-sm font-bold text-white">
+                <section className="glass-card rounded-3xl p-5">
+                  <h2 className="text-sm font-extrabold text-white">
                     Withdraw History
-                  </h3>
+                  </h2>
                   {walletData.withdrawRequests.length === 0 ? (
                     <p className="mt-3 text-center text-xs text-slate-400">
                       No withdrawal requests yet.
@@ -691,17 +744,17 @@ export function FriendsTab({
                       {walletData.withdrawRequests.map((req) => (
                         <li
                           key={req.id}
-                          className="rounded-xl border border-slate-800/80 bg-slate-950/60 p-3.5"
+                          className="glass-subcard rounded-2xl p-3.5"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-bold text-white">
+                            <span className="text-xs font-extrabold text-white">
                               {req.amountPoints.toLocaleString()} pts ·{' '}
                               {METHOD_LABELS[req.method] ?? req.method}
                             </span>
                             <span
-                              className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ring-1 ${
+                              className={`rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold ${
                                 STATUS_BADGE[req.status] ??
-                                'bg-slate-800 text-slate-300 ring-slate-700'
+                                'border-slate-700 bg-slate-800 text-slate-300'
                               }`}
                             >
                               {req.status}

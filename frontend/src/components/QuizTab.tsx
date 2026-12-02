@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  ArrowRight,
+  CheckCircle2,
+  Lightbulb,
+  Play,
+  Sparkles,
+  XCircle,
+} from 'lucide-react';
+import {
   claimAdReward,
   fetchDailyQuiz,
   requestQuizHint,
@@ -11,6 +19,7 @@ import {
   useAdsgram,
 } from '../hooks/useAdsgram';
 import { impactOccurred, notificationOccurred } from '../lib/telegram';
+import { Coin3D, EnergyBolt3D, Trophy3D } from './GameIcons';
 import type {
   AdStatusResponse,
   QuizAnswerResponse,
@@ -28,9 +37,9 @@ interface QuizTabProps {
 }
 
 const CATEGORY_STYLES: Record<string, string> = {
-  general: 'bg-sky-500/15 text-sky-300 ring-sky-500/30',
-  tech: 'bg-violet-500/15 text-violet-300 ring-violet-500/30',
-  sports: 'bg-emerald-500/15 text-emerald-300 ring-emerald-500/30',
+  general: 'border-sky-400/35 bg-sky-500/15 text-sky-200',
+  tech: 'border-indigo-400/35 bg-indigo-500/15 text-indigo-200',
+  sports: 'border-emerald-400/35 bg-emerald-500/15 text-emerald-200',
 };
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
@@ -105,7 +114,7 @@ export function QuizTab({
         const hintRes = await requestQuizHint(initData, currentQuestion.id);
         setEliminatedIndices(hintRes.eliminatedIndices);
         notificationOccurred('success');
-        onToast('💡 50-50 Hint applied! Two wrong answers removed.', 'success');
+        onToast('50-50 Hint applied! Two wrong answers removed.', 'success');
       } catch (err) {
         const msg =
           err instanceof Error ? err.message : 'Could not unlock 50-50 hint';
@@ -128,7 +137,7 @@ export function QuizTab({
         onUserUpdate(res.user);
         onAdStatusUpdate(res.adStatus);
         notificationOccurred('success');
-        onToast(`⚡ Refilled +${res.energyAwarded} Energy!`, 'success');
+        onToast(`Refilled +${res.energyAwarded} Energy!`, 'success');
       } catch (err) {
         notificationOccurred('error');
         onToast(
@@ -223,40 +232,63 @@ export function QuizTab({
 
   if (loading) {
     return (
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-8 text-center">
-        <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-sky-400 border-t-transparent" />
-        <p className="mt-3 text-xs text-slate-400">
-          Loading daily questions...
-        </p>
+      <div className="space-y-4">
+        <div className="glass-card rounded-3xl p-4">
+          <div className="flex justify-between">
+            <div className="skeleton-shimmer h-4 w-32 rounded-lg" />
+            <div className="skeleton-shimmer h-4 w-10 rounded-lg" />
+          </div>
+          <div className="skeleton-shimmer mt-2.5 h-2.5 w-full rounded-full" />
+        </div>
+        <div className="glass-card rounded-3xl p-5">
+          <div className="flex justify-between">
+            <div className="skeleton-shimmer h-6 w-20 rounded-full" />
+            <div className="skeleton-shimmer h-6 w-16 rounded-full" />
+          </div>
+          <div className="skeleton-shimmer mt-4 h-6 w-11/12 rounded-lg" />
+          <div className="skeleton-shimmer mt-2 h-6 w-3/4 rounded-lg" />
+          <div className="mt-5 space-y-2.5">
+            {[1, 2, 3, 4].map((n) => (
+              <div key={n} className="skeleton-shimmer h-14 rounded-2xl" />
+            ))}
+          </div>
+        </div>
       </div>
     );
   }
 
   if (isCompleted) {
     return (
-      <section className="rounded-2xl border border-emerald-500/30 bg-gradient-to-b from-emerald-500/15 to-slate-900/90 p-6 text-center shadow-xl">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/20 text-4xl ring-1 ring-emerald-500/40">
-          🏆
+      <section className="glass-card-emerald rounded-3xl p-6 text-center">
+        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl border border-amber-300/35 bg-amber-500/15 shadow-lg">
+          <Trophy3D className="h-14 w-14" />
         </div>
-        <h2 className="mt-4 text-xl font-extrabold text-white">
+        <h1 className="mt-4 text-xl font-extrabold tracking-tight text-white">
           Daily Quiz Complete!
-        </h2>
-        <p className="mt-1.5 text-xs text-slate-300">
+        </h1>
+        <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
           You&apos;ve answered all {dailyLimit}/{dailyLimit} questions for today
           (UTC). Come back tomorrow for a fresh set!
         </p>
 
         {sessionPoints > 0 && (
           <div className="mt-5 grid grid-cols-2 gap-3">
-            <div className="rounded-xl bg-slate-950/70 p-3 ring-1 ring-slate-800">
-              <p className="text-[11px] text-slate-400">Earned This Session</p>
-              <p className="mt-0.5 text-lg font-bold text-amber-300">
-                +{sessionPoints} pts
+            <div className="glass-subcard rounded-2xl p-3.5">
+              <p className="text-[11px] font-semibold text-slate-400">
+                Earned This Session
               </p>
+              <div className="mt-1 flex items-center justify-center gap-1.5">
+                <Coin3D className="h-5 w-5" />
+                <span className="text-lg font-extrabold tabular-nums text-amber-300">
+                  +{sessionPoints}
+                </span>
+              </div>
             </div>
-            <div className="rounded-xl bg-slate-950/70 p-3 ring-1 ring-slate-800">
-              <p className="text-[11px] text-slate-400">Correct Answers</p>
-              <p className="mt-0.5 text-lg font-bold text-emerald-400">
+            <div className="glass-subcard rounded-2xl p-3.5">
+              <p className="text-[11px] font-semibold text-slate-400">
+                Correct Answers
+              </p>
+              <p className="mt-1 text-lg font-extrabold tabular-nums text-emerald-300">
                 {sessionCorrect}
               </p>
             </div>
@@ -268,8 +300,8 @@ export function QuizTab({
 
   if (!currentQuestion) {
     return (
-      <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 text-center">
-        <p className="text-sm font-semibold text-white">
+      <section className="glass-card rounded-3xl p-6 text-center">
+        <p className="text-sm font-extrabold text-white">
           No questions available
         </p>
         <p className="mt-1 text-xs text-slate-400">
@@ -286,34 +318,41 @@ export function QuizTab({
   const progressPercent = (questionNumber / dailyLimit) * 100;
   const categoryClass =
     CATEGORY_STYLES[currentQuestion.category.toLowerCase()] ??
-    'bg-slate-700/40 text-slate-200 ring-slate-600/40';
+    'border-slate-600/40 bg-slate-700/40 text-slate-200';
   const outOfEnergy = user.energy < 1 && !answerResult;
 
   return (
     <div className="space-y-4">
       {/* Progress Header */}
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
+      <div className="glass-card rounded-3xl p-4">
         <div className="flex items-center justify-between text-xs">
-          <span className="font-semibold text-slate-300">
+          <span className="font-bold text-slate-300">
             Daily Trivia Progress
           </span>
-          <span className="font-bold text-sky-300">
+          <span className="font-extrabold tabular-nums text-sky-300">
             {questionNumber}/{dailyLimit}
           </span>
         </div>
-        <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-800">
+        <div className="mt-2 h-2.5 overflow-hidden rounded-full border border-white/10 bg-slate-900/90 p-[1px]">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-sky-500 to-indigo-400 transition-all duration-300"
-            style={{ width: `${progressPercent}%` }}
+            className="h-full rounded-full transition-all duration-300"
+            style={{
+              width: `${progressPercent}%`,
+              background: 'linear-gradient(90deg, #38bdf8 0%, #6366f1 100%)',
+              boxShadow: '0 0 12px rgba(56, 189, 248, 0.55)',
+            }}
           />
         </div>
       </div>
 
       {/* Out of Energy Banner */}
       {outOfEnergy && (
-        <section className="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4 text-center">
-          <p className="text-sm font-bold text-amber-200">⚡ Out of Energy</p>
-          <p className="mt-1 text-xs text-amber-200/80">
+        <section className="glass-card-gold rounded-3xl p-4 text-center">
+          <div className="flex items-center justify-center gap-1.5 text-sm font-extrabold text-amber-200">
+            <EnergyBolt3D className="h-5 w-5" />
+            <span>Out of Energy</span>
+          </div>
+          <p className="mt-1 text-xs text-amber-100/80">
             Energy refills +1 every hour, or refill +2 immediately with a
             rewarded ad.
           </p>
@@ -321,9 +360,9 @@ export function QuizTab({
             type="button"
             disabled={showingEnergyAd || refillingEnergy}
             onClick={() => void handleRefillEnergy()}
-            className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2.5 text-xs font-bold text-slate-950 shadow-md transition active:scale-[0.98] disabled:opacity-55"
+            className="btn-3d-gold mt-3 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xs font-extrabold"
           >
-            <span>🎬</span>
+            <Play className="h-4 w-4 fill-current" />
             <span>
               {showingEnergyAd || refillingEnergy
                 ? 'Loading Rewarded Ad...'
@@ -334,23 +373,24 @@ export function QuizTab({
       )}
 
       {/* Question Card */}
-      <section className="rounded-2xl border border-slate-800 bg-slate-900/85 p-5 shadow-xl">
+      <section className="glass-card rounded-3xl p-5">
         <div className="flex items-center justify-between gap-2">
           <span
-            className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ring-1 ${categoryClass}`}
+            className={`rounded-full border px-3 py-0.5 text-[11px] font-bold capitalize ${categoryClass}`}
           >
             {currentQuestion.category}
           </span>
-          <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-300 ring-1 ring-amber-500/30">
-            +{currentQuestion.rewardPoints} pts
+          <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/35 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-300">
+            <Coin3D className="h-3.5 w-3.5" />
+            <span>+{currentQuestion.rewardPoints} pts</span>
           </span>
         </div>
 
-        <h2 className="mt-4 text-base font-bold leading-snug text-white">
+        <h1 className="mt-4 text-base font-extrabold leading-snug tracking-tight text-white">
           {currentQuestion.question}
-        </h2>
+        </h1>
 
-        {/* Options */}
+        {/* Tactile 3D Option Cards */}
         <div className="mt-4 space-y-2.5">
           {currentQuestion.options.map((optionText, idx) => {
             const isEliminated = eliminatedIndices.includes(idx);
@@ -361,20 +401,26 @@ export function QuizTab({
               answerResult !== null && isSelected && !answerResult.isCorrect;
 
             let optionClasses =
-              'border-slate-800 bg-slate-950/70 text-slate-100 hover:border-sky-500/50 hover:bg-slate-800/80';
+              'border-white/12 bg-slate-900/75 text-slate-100 hover:border-sky-400/55 hover:bg-slate-800/85';
+            let badgeClasses = 'bg-white/10 text-sky-200 border border-white/10';
 
             if (isEliminated && !answerResult) {
               optionClasses =
-                'border-slate-800/40 bg-slate-950/30 text-slate-600 line-through opacity-45 cursor-not-allowed';
+                'border-white/5 bg-slate-950/35 text-slate-600 line-through opacity-45 cursor-not-allowed';
+              badgeClasses = 'bg-slate-900 text-slate-600 border border-white/5';
             } else if (isCorrectChoice) {
               optionClasses =
-                'border-emerald-400 bg-emerald-500/20 text-emerald-100 ring-1 ring-emerald-400/50';
+                'border-emerald-400 bg-emerald-500/20 text-emerald-50';
+              badgeClasses =
+                'bg-emerald-500/30 text-emerald-100 border border-emerald-400/50';
             } else if (isWrongSelected) {
-              optionClasses =
-                'border-rose-400 bg-rose-500/20 text-rose-100 ring-1 ring-rose-400/50';
+              optionClasses = 'border-rose-400 bg-rose-500/20 text-rose-50';
+              badgeClasses =
+                'bg-rose-500/30 text-rose-100 border border-rose-400/50';
             } else if (answerResult !== null) {
               optionClasses =
-                'border-slate-800/60 bg-slate-950/40 text-slate-500 opacity-70';
+                'border-white/8 bg-slate-950/45 text-slate-500 opacity-70';
+              badgeClasses = 'bg-slate-900 text-slate-500 border border-white/5';
             }
 
             return (
@@ -388,17 +434,19 @@ export function QuizTab({
                   outOfEnergy
                 }
                 onClick={() => void handleSelectOption(idx)}
-                className={`flex w-full items-center gap-3 rounded-xl border px-3.5 py-3 text-left text-sm font-medium transition-all active:scale-[0.99] ${optionClasses}`}
+                className={`btn-3d-option flex w-full items-center gap-3 rounded-2xl border px-3.5 py-3.5 text-left text-sm font-bold ${optionClasses}`}
               >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-800/90 text-xs font-bold text-slate-200">
+                <span
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold ${badgeClasses}`}
+                >
                   {OPTION_LETTERS[idx] ?? idx + 1}
                 </span>
-                <span className="flex-1">{optionText}</span>
+                <span className="flex-1 leading-snug">{optionText}</span>
                 {isCorrectChoice && (
-                  <span className="text-sm font-bold text-emerald-300">✓</span>
+                  <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-300" />
                 )}
                 {isWrongSelected && (
-                  <span className="text-sm font-bold text-rose-300">✕</span>
+                  <XCircle className="h-5 w-5 shrink-0 text-rose-300" />
                 )}
               </button>
             );
@@ -407,7 +455,7 @@ export function QuizTab({
 
         {/* Error feedback */}
         {error && (
-          <p className="mt-3 rounded-lg bg-rose-500/15 px-3 py-2 text-xs text-rose-200 ring-1 ring-rose-500/30">
+          <p className="mt-3 rounded-xl border border-rose-500/35 bg-rose-500/15 px-3 py-2 text-xs font-medium text-rose-200">
             {error}
           </p>
         )}
@@ -425,9 +473,9 @@ export function QuizTab({
                 submitting
               }
               onClick={() => void handleUseHint()}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-violet-400/35 bg-violet-500/15 px-4 py-2.5 text-xs font-bold text-violet-200 transition hover:bg-violet-500/25 disabled:opacity-45"
+              className="btn-3d-dark flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xs font-extrabold text-amber-200"
             >
-              <span>💡</span>
+              <Lightbulb className="h-4 w-4 text-amber-300" />
               <span>
                 {showingHintAd || hintLoading
                   ? 'Loading Ad for 50-50 Hint...'
@@ -439,26 +487,36 @@ export function QuizTab({
           ) : (
             <div className="space-y-3">
               <div
-                className={`rounded-xl px-3.5 py-2.5 text-xs font-semibold ${
+                className={`flex items-center gap-2 rounded-2xl border px-3.5 py-2.5 text-xs font-bold ${
                   answerResult.isCorrect
-                    ? 'bg-emerald-500/15 text-emerald-200 ring-1 ring-emerald-500/30'
-                    : 'bg-rose-500/15 text-rose-200 ring-1 ring-rose-500/30'
+                    ? 'border-emerald-400/35 bg-emerald-500/15 text-emerald-200'
+                    : 'border-rose-400/35 bg-rose-500/15 text-rose-200'
                 }`}
               >
-                {answerResult.isCorrect
-                  ? `🎉 Correct! +${answerResult.pointsAwarded} points earned.`
-                  : 'Not quite! Check the highlighted answer above.'}
+                {answerResult.isCorrect ? (
+                  <Sparkles className="h-4 w-4 shrink-0 text-emerald-300" />
+                ) : (
+                  <XCircle className="h-4 w-4 shrink-0 text-rose-300" />
+                )}
+                <span>
+                  {answerResult.isCorrect
+                    ? `Correct! +${answerResult.pointsAwarded} points earned.`
+                    : 'Not quite! Check the highlighted answer above.'}
+                </span>
               </div>
 
               <button
                 type="button"
                 onClick={() => void handleNext()}
-                className="w-full rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-sky-500/20 transition active:scale-[0.98]"
+                className="btn-3d-primary flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3.5 text-sm font-extrabold"
               >
-                {answeredTodayCount >= dailyLimit ||
-                currentIndex + 1 >= questions.length
-                  ? 'Finish Daily Quiz'
-                  : 'Next Question →'}
+                <span>
+                  {answeredTodayCount >= dailyLimit ||
+                  currentIndex + 1 >= questions.length
+                    ? 'Finish Daily Quiz'
+                    : 'Next Question'}
+                </span>
+                <ArrowRight className="h-4 w-4" />
               </button>
             </div>
           )}

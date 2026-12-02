@@ -19,7 +19,15 @@ import type {
   WithdrawResponse,
 } from '../types/user';
 
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+export const API_BASE = (
+  import.meta.env.VITE_API_URL ||
+  import.meta.env.VITE_API_BASE_URL ||
+  ''
+).replace(/\/+$/, '');
+
+export function getApiBaseLabel(): string {
+  return API_BASE || `${window.location.origin} (same-origin)`;
+}
 
 async function apiRequest<T>(
   path: string,

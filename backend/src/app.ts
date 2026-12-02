@@ -13,9 +13,18 @@ import adminRoutes from './routes/admin';
 
 export const app = express();
 
+const rawCorsOrigin = process.env.CORS_ORIGIN?.trim();
+const corsOriginOption: boolean | string[] =
+  !rawCorsOrigin || rawCorsOrigin === '*'
+    ? true
+    : rawCorsOrigin
+        .split(',')
+        .map((o) => o.trim())
+        .filter(Boolean);
+
 app.use(
   cors({
-    origin: env.corsOrigin.split(',').map((o) => o.trim()),
+    origin: corsOriginOption,
     credentials: true,
   })
 );

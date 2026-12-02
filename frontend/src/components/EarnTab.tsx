@@ -1,4 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  CheckCircle2,
+  Clock,
+  FlaskConical,
+  Play,
+  Sparkles,
+} from 'lucide-react';
 import { claimAdReward } from '../lib/api';
 import {
   ADSGRAM_DEBUG,
@@ -7,6 +14,7 @@ import {
   useAdsgram,
 } from '../hooks/useAdsgram';
 import { impactOccurred, notificationOccurred } from '../lib/telegram';
+import { Coin3D, EnergyBolt3D } from './GameIcons';
 import type { AdStatusResponse, ToastType, UserProfile } from '../types/user';
 
 interface EarnTabProps {
@@ -102,8 +110,8 @@ export function EarnTab({
         notificationOccurred('success');
         onToast(
           res.energyAwarded > 0
-            ? `⚡ Refilled +${res.energyAwarded} Energy!`
-            : '⚡ Energy is already full!',
+            ? `Refilled +${res.energyAwarded} Energy!`
+            : 'Energy is already full!',
           'success'
         );
       } catch (err) {
@@ -131,57 +139,69 @@ export function EarnTab({
   return (
     <div className="space-y-4">
       {/* Daily Rewarded Ad Quota Card */}
-      <section className="rounded-2xl border border-slate-800 bg-slate-900/85 p-5 shadow-xl">
-        <div className="flex items-center justify-between">
+      <section className="glass-card rounded-3xl p-5">
+        <div className="flex items-start justify-between gap-2">
           <div>
-            <h2 className="text-base font-bold text-white">
+            <h1 className="text-base font-extrabold tracking-tight text-white">
               Rewarded Ad Quota
-            </h2>
-            <p className="text-xs text-slate-400">
+            </h1>
+            <p className="mt-0.5 text-xs text-slate-400">
               Watch ads for energy, hints, extra spins &amp; 2x rewards
             </p>
           </div>
-          <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300 ring-1 ring-emerald-500/30">
+          <span className="shrink-0 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 py-1 text-xs font-extrabold tabular-nums text-emerald-300">
             {dailyCount}/{dailyCap}
           </span>
         </div>
 
-        <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-800">
+        <div className="mt-3.5 h-2.5 overflow-hidden rounded-full border border-white/10 bg-slate-900/90 p-[1px]">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-sky-400 transition-all duration-300"
-            style={{ width: `${quotaPercent}%` }}
+            className="h-full rounded-full transition-all duration-300"
+            style={{
+              width: `${quotaPercent}%`,
+              background: 'linear-gradient(90deg, #34d399 0%, #38bdf8 100%)',
+              boxShadow: '0 0 12px rgba(52, 211, 153, 0.5)',
+            }}
           />
         </div>
 
         <div className="mt-3 flex items-center justify-between text-xs">
           {cooldownSeconds > 0 ? (
-            <span className="font-semibold text-amber-300">
-              ⏳ Cooldown active: {cooldownSeconds}s remaining
+            <span className="inline-flex items-center gap-1.5 font-bold text-amber-300">
+              <Clock className="h-3.5 w-3.5" />
+              <span>Cooldown active: {cooldownSeconds}s remaining</span>
             </span>
           ) : dailyCount >= dailyCap ? (
             <span className="font-semibold text-slate-400">
               Daily rewarded ad limit reached. Resets at 00:00 UTC.
             </span>
           ) : (
-            <span className="font-semibold text-emerald-300">
-              ✓ Ready to watch rewarded ads
+            <span className="inline-flex items-center gap-1.5 font-bold text-emerald-300">
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              <span>Ready to watch rewarded ads</span>
             </span>
           )}
         </div>
       </section>
 
       {/* Quick Refill +2 Energy Card */}
-      <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
+      <section className="glass-card rounded-3xl p-5">
         <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-500/15 text-xl ring-1 ring-cyan-500/30">
-              ⚡
+          <div className="flex items-center gap-3.5">
+            <div
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-cyan-400/35"
+              style={{
+                background:
+                  'linear-gradient(135deg, rgba(6,182,212,0.28) 0%, rgba(2,132,199,0.22) 100%)',
+              }}
+            >
+              <EnergyBolt3D className="h-7 w-7" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white">
+              <h2 className="text-sm font-extrabold text-white">
                 Refill +2 Energy
-              </h3>
-              <p className="text-xs text-slate-400">
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-400">
                 Current energy: {user.energy}/5 (capped at 5)
               </p>
             </div>
@@ -197,9 +217,9 @@ export function EarnTab({
             user.energy >= 5
           }
           onClick={() => void handleRefillEnergyClick()}
-          className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-500 px-4 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-sky-500/20 transition active:scale-[0.98] disabled:opacity-50"
+          className="btn-3d-primary mt-4 flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3.5 text-sm font-extrabold"
         >
-          <span>🎬</span>
+          <Play className="h-4 w-4 fill-current" />
           <span>
             {user.energy >= 5
               ? 'Energy Full (5/5)'
@@ -212,21 +232,22 @@ export function EarnTab({
         </button>
       </section>
 
-      {/* Native AdsGram Task Card */}
-      <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
-        <div className="flex items-center justify-between">
+      {/* Native AdsGram Partner Tasks Card */}
+      <section className="glass-card rounded-3xl p-5">
+        <div className="flex items-start justify-between gap-2">
           <div>
-            <h3 className="text-sm font-bold text-white">Partner Tasks</h3>
-            <p className="text-xs text-slate-400">
+            <h2 className="text-sm font-extrabold text-white">Partner Tasks</h2>
+            <p className="mt-0.5 text-xs text-slate-400">
               Complete sponsored AdsGram tasks for bonus points
             </p>
           </div>
-          <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-bold text-amber-300 ring-1 ring-amber-500/30">
-            +40 pts
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-400/35 bg-amber-500/15 px-2.5 py-0.5 text-xs font-extrabold text-amber-300">
+            <Coin3D className="h-3.5 w-3.5" />
+            <span>+40 pts</span>
           </span>
         </div>
 
-        <div className="mt-4 rounded-xl border border-slate-800 bg-slate-950/70 p-3.5">
+        <div className="glass-subcard mt-4 rounded-2xl p-3.5">
           <adsgram-task
             ref={taskElementRef}
             data-block-id={ADSGRAM_TASK_BLOCK_ID}
@@ -235,32 +256,32 @@ export function EarnTab({
           >
             <span
               slot="reward"
-              className="text-xs font-bold text-amber-300"
+              className="text-xs font-extrabold text-amber-300"
             >
               +40 pts
             </span>
             <div
               slot="button"
-              className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-sky-500 px-3.5 py-1.5 text-xs font-bold text-slate-950"
+              className="inline-flex cursor-pointer items-center justify-center rounded-xl bg-sky-500 px-3.5 py-1.5 text-xs font-extrabold text-slate-950"
             >
               Go
             </div>
             <div
               slot="claim"
-              className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-slate-950"
+              className="inline-flex cursor-pointer items-center justify-center rounded-xl bg-emerald-400 px-3.5 py-1.5 text-xs font-extrabold text-slate-950"
             >
               Claim +40
             </div>
             <div
               slot="done"
-              className="inline-flex items-center justify-center rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-400"
+              className="inline-flex items-center justify-center rounded-xl bg-slate-800 px-3.5 py-1.5 text-xs font-bold text-slate-400"
             >
-              Done ✓
+              Done
             </div>
           </adsgram-task>
 
           {ADSGRAM_DEBUG && (
-            <div className="mt-3 border-t border-slate-800/80 pt-3">
+            <div className="mt-3 border-t border-white/10 pt-3">
               <button
                 type="button"
                 disabled={claimingTask}
@@ -268,11 +289,18 @@ export function EarnTab({
                   impactOccurred('light');
                   void handleClaimTaskBonus();
                 }}
-                className="w-full rounded-lg border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-200 transition hover:bg-amber-500/20 disabled:opacity-50"
+                className="btn-3d-dark flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold text-amber-200"
               >
-                {claimingTask
-                  ? 'Claiming Task Bonus...'
-                  : '🧪 [Dev] Simulate Task Reward (+40 pts)'}
+                {claimingTask ? (
+                  <Sparkles className="h-3.5 w-3.5 animate-pulse text-amber-300" />
+                ) : (
+                  <FlaskConical className="h-3.5 w-3.5 text-amber-300" />
+                )}
+                <span>
+                  {claimingTask
+                    ? 'Claiming Task Bonus...'
+                    : '[Dev] Simulate Task Reward (+40 pts)'}
+                </span>
               </button>
             </div>
           )}

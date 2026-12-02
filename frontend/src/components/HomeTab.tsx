@@ -1,7 +1,18 @@
 import { useMemo, useState } from 'react';
+import {
+  Brain,
+  Check,
+  ChevronRight,
+  Disc3,
+  Lock,
+  Play,
+  Sparkles,
+  Zap,
+} from 'lucide-react';
 import { claimAdReward } from '../lib/api';
 import { ADSGRAM_REWARD_BLOCK_ID, useAdsgram } from '../hooks/useAdsgram';
 import { impactOccurred, notificationOccurred } from '../lib/telegram';
+import { Coin3D, Flame3D, TreasureChest3D } from './GameIcons';
 import type {
   AdStatusResponse,
   ProfileResponse,
@@ -116,7 +127,7 @@ export function HomeTab({
         onAdStatusUpdate(res.adStatus);
         notificationOccurred('success');
         onToast(
-          `🎉 Check-in doubled! +${res.pointsAwarded} bonus points!`,
+          `Check-in doubled! +${res.pointsAwarded} bonus points!`,
           'success'
         );
       } catch (err) {
@@ -143,28 +154,32 @@ export function HomeTab({
     onNavigateTab(tab);
   };
 
+  const day7 = CHECKIN_SCHEDULE[6];
+  const day7Claimed = 7 <= streakState.claimedThroughDay;
+  const day7IsToday = streakState.activeDay === 7;
+
   return (
     <div className="space-y-5">
-      {/* Daily Check-In Streak Card */}
-      <section className="rounded-2xl border border-slate-800/90 bg-slate-900/80 p-4 shadow-xl">
-        <div className="flex items-center justify-between">
+      {/* 7-Day Daily Check-In Streak Card */}
+      <section className="glass-card rounded-3xl p-4 sm:p-5">
+        <div className="flex items-start justify-between gap-2">
           <div>
-            <h2 className="text-base font-bold text-white">
+            <h1 className="text-base font-extrabold tracking-tight text-white">
               7-Day Daily Check-In
-            </h2>
-            <p className="text-xs text-slate-400">
+            </h1>
+            <p className="mt-0.5 text-xs text-slate-400">
               {streakState.checkedInToday
                 ? `Streak active: Day ${streakState.claimedThroughDay} of 7 claimed`
                 : `Claim Day ${streakState.activeDay} reward to keep your streak`}
             </p>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-300 ring-1 ring-amber-500/30">
-            <span>🔥</span>
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-500/15 px-2.5 py-1 text-xs font-extrabold text-amber-300">
+            <Flame3D className="h-4 w-4" />
             <span>{profile.user.streakCount}d</span>
           </span>
         </div>
 
-        {/* Days 1-6 Grid */}
+        {/* Days 1-6 Glowing Tiles */}
         <div className="mt-4 grid grid-cols-3 gap-2.5">
           {CHECKIN_SCHEDULE.slice(0, 6).map(({ day, points }) => {
             const isClaimed = day <= streakState.claimedThroughDay;
@@ -173,35 +188,54 @@ export function HomeTab({
             return (
               <div
                 key={day}
-                className={`relative flex flex-col items-center justify-center rounded-xl border px-2 py-3 text-center transition-all ${
+                className={`relative flex flex-col items-center justify-center rounded-2xl border px-2 py-3 text-center transition-all ${
                   isToday
-                    ? 'border-sky-400 bg-sky-500/15 shadow-md shadow-sky-500/10 ring-1 ring-sky-400/50'
+                    ? 'border-sky-400/80 bg-sky-500/15'
                     : isClaimed
-                      ? 'border-emerald-500/30 bg-emerald-500/10'
-                      : 'border-slate-800 bg-slate-950/60 opacity-75'
+                      ? 'border-emerald-400/35 bg-emerald-500/10'
+                      : 'border-white/10 bg-slate-950/60 opacity-80'
                 }`}
+                style={
+                  isToday
+                    ? {
+                        boxShadow:
+                          'inset 0 1px 0 rgba(186,230,253,0.45), 0 0 20px rgba(56,189,248,0.22)',
+                      }
+                    : undefined
+                }
               >
-                <span className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   Day {day}
                 </span>
-                <span
-                  className={`mt-1 text-sm font-bold ${
-                    isToday
-                      ? 'text-sky-200'
-                      : isClaimed
-                        ? 'text-emerald-300'
-                        : 'text-slate-200'
-                  }`}
-                >
-                  +{points}
-                </span>
-                <span className="mt-1 text-[10px] font-semibold">
+                <div className="mt-1.5 flex items-center justify-center gap-1">
+                  <Coin3D className="h-4 w-4" />
+                  <span
+                    className={`text-sm font-extrabold tabular-nums ${
+                      isToday
+                        ? 'text-sky-100'
+                        : isClaimed
+                          ? 'text-emerald-300'
+                          : 'text-slate-200'
+                    }`}
+                  >
+                    +{points}
+                  </span>
+                </div>
+                <span className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-bold">
                   {isClaimed ? (
-                    <span className="text-emerald-400">✓ Claimed</span>
+                    <>
+                      <Check className="h-3 w-3 text-emerald-400" />
+                      <span className="text-emerald-400">Claimed</span>
+                    </>
                   ) : isToday ? (
-                    <span className="text-sky-300">Today</span>
+                    <span className="rounded-full bg-sky-400/20 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-sky-200">
+                      Ready
+                    </span>
                   ) : (
-                    <span className="text-slate-500">Locked</span>
+                    <>
+                      <Lock className="h-2.5 w-2.5 text-slate-500" />
+                      <span className="text-slate-500">Locked</span>
+                    </>
                   )}
                 </span>
               </div>
@@ -209,85 +243,93 @@ export function HomeTab({
           })}
         </div>
 
-        {/* Day 7 Jackpot Card */}
-        {(() => {
-          const day7 = CHECKIN_SCHEDULE[6];
-          const isClaimed = 7 <= streakState.claimedThroughDay;
-          const isToday = streakState.activeDay === 7;
-
-          return (
-            <div
-              className={`mt-2.5 flex items-center justify-between rounded-xl border px-4 py-3 transition-all ${
-                isToday
-                  ? 'border-amber-400 bg-gradient-to-r from-amber-500/20 via-orange-500/15 to-amber-500/20 ring-1 ring-amber-400/50'
-                  : isClaimed
-                    ? 'border-emerald-500/30 bg-emerald-500/10'
-                    : 'border-slate-800 bg-slate-950/60 opacity-80'
-              }`}
-            >
-              <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-500/20 text-lg">
-                  🎁
-                </div>
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-amber-300">
-                    Day 7 Jackpot
-                  </p>
-                  <p className="text-xs text-slate-400">
-                    {isClaimed
-                      ? 'Jackpot claimed!'
-                      : isToday
-                        ? 'Ready to claim today!'
-                        : 'Complete 7 consecutive days'}
-                  </p>
-                </div>
-              </div>
-              <div className="text-right">
-                <p className="text-base font-extrabold text-amber-300">
-                  +{day7.points}
-                </p>
-                <p className="text-[10px] text-slate-400">points</p>
-              </div>
+        {/* Standout Golden Day-7 Treasure Chest Card */}
+        <div
+          className={`mt-3 flex items-center justify-between rounded-2xl px-4 py-3.5 transition-all ${
+            day7Claimed
+              ? 'border border-emerald-400/35 bg-emerald-500/10'
+              : 'glass-card-gold'
+          }`}
+          style={
+            day7IsToday
+              ? {
+                  boxShadow:
+                    'inset 0 1px 0 rgba(254,249,195,0.5), 0 0 26px rgba(245,158,11,0.3)',
+                }
+              : undefined
+          }
+        >
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-amber-300/35 bg-amber-500/20">
+              <TreasureChest3D className="h-9 w-9" />
             </div>
-          );
-        })()}
+            <div>
+              <p className="text-xs font-extrabold uppercase tracking-wider text-amber-200">
+                Day 7 Jackpot Chest
+              </p>
+              <p className="mt-0.5 text-xs text-amber-100/75">
+                {day7Claimed
+                  ? 'Jackpot chest claimed!'
+                  : day7IsToday
+                    ? 'Ready to unlock today!'
+                    : 'Complete 7 consecutive days'}
+              </p>
+            </div>
+          </div>
+          <div className="text-right">
+            <div className="flex items-center justify-end gap-1">
+              <Coin3D className="h-4 w-4" />
+              <span className="text-base font-extrabold tabular-nums text-amber-300">
+                +{day7.points}
+              </span>
+            </div>
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-amber-200/70">
+              points
+            </p>
+          </div>
+        </div>
 
         {/* Error banner */}
         {checkInError && (
-          <p className="mt-3 rounded-lg bg-rose-500/15 px-3 py-2 text-xs text-rose-200 ring-1 ring-rose-500/30">
+          <p className="mt-3 rounded-xl border border-rose-500/35 bg-rose-500/15 px-3 py-2 text-xs font-medium text-rose-200">
             {checkInError}
           </p>
         )}
 
-        {/* Action Button Area */}
+        {/* 3D Action Button Area */}
         <div className="mt-4 space-y-2.5">
           {!streakState.checkedInToday && activeReward !== null ? (
             <button
               type="button"
               onClick={() => void onClaimCheckIn()}
               disabled={checkingIn}
-              className="w-full rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-sky-500/20 transition active:scale-[0.98] disabled:opacity-60"
+              className="btn-3d-primary flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3.5 text-sm font-extrabold"
             >
-              {checkingIn
-                ? 'Claiming...'
-                : `Claim Day ${streakState.activeDay} (+${activeReward} pts)`}
+              <Sparkles className="h-4 w-4" />
+              <span>
+                {checkingIn
+                  ? 'Claiming Reward...'
+                  : `Claim Day ${streakState.activeDay} (+${activeReward} pts)`}
+              </span>
             </button>
           ) : (
             <div className="space-y-2.5">
-              <div className="flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs">
-                <span className="font-semibold text-emerald-300">
-                  ✓ Checked in for today (UTC)
+              <div className="flex items-center justify-between rounded-2xl border border-emerald-400/35 bg-emerald-500/12 px-4 py-2.5 text-xs">
+                <span className="inline-flex items-center gap-1.5 font-bold text-emerald-300">
+                  <Check className="h-4 w-4" />
+                  <span>Checked in for today (UTC)</span>
                 </span>
                 {lastAwardedPoints !== null && (
-                  <span className="font-bold text-emerald-200">
+                  <span className="font-extrabold text-emerald-200">
                     +{lastAwardedPoints} pts
                   </span>
                 )}
               </div>
 
               {doubledToday ? (
-                <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-center text-xs font-semibold text-amber-300">
-                  ✨ 2x Check-In Reward Doubled Today
+                <div className="flex items-center justify-center gap-1.5 rounded-2xl border border-amber-400/35 bg-amber-500/12 px-4 py-2.5 text-xs font-bold text-amber-200">
+                  <Sparkles className="h-4 w-4 text-amber-300" />
+                  <span>2x Check-In Reward Doubled Today</span>
                 </div>
               ) : (
                 (canDoubleWithAd || streakState.checkedInToday) && (
@@ -295,9 +337,9 @@ export function HomeTab({
                     type="button"
                     disabled={showingDoubleAd || doubling}
                     onClick={() => void handleWatchDoubleAd()}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-amber-400/40 bg-gradient-to-r from-amber-500/20 to-orange-500/20 px-4 py-3 text-sm font-bold text-amber-200 transition hover:from-amber-500/30 hover:to-orange-500/30 active:scale-[0.98] disabled:opacity-55"
+                    className="btn-3d-gold flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3.5 text-sm font-extrabold"
                   >
-                    <span>🎬</span>
+                    <Play className="h-4 w-4 fill-current" />
                     <span>
                       {showingDoubleAd || doubling
                         ? 'Loading Rewarded Ad...'
@@ -311,68 +353,88 @@ export function HomeTab({
         </div>
       </section>
 
-      {/* Quick-Action Cards */}
+      {/* Quick-Action Arcade Cards */}
       <section className="space-y-2.5">
-        <h3 className="px-1 text-xs font-semibold uppercase tracking-wider text-slate-400">
-          Quick Actions
-        </h3>
+        <h2 className="px-1 text-[11px] font-extrabold uppercase tracking-widest text-slate-400">
+          Arcade Modes
+        </h2>
 
         <div className="grid grid-cols-1 gap-2.5">
           <button
             type="button"
             onClick={() => handleQuickJump('quiz')}
-            className="flex items-center justify-between rounded-2xl border border-slate-800 bg-slate-900/75 p-4 text-left transition hover:border-sky-500/40 active:scale-[0.99]"
+            className="glass-card btn-3d-option flex items-center justify-between rounded-2xl p-4 text-left hover:border-sky-400/45"
           >
             <div className="flex items-center gap-3.5">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-500/15 text-xl ring-1 ring-sky-500/30">
-                🧠
+              <div
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-sky-400/40"
+                style={{
+                  background:
+                    'linear-gradient(135deg, rgba(56,189,248,0.28) 0%, rgba(37,99,235,0.25) 100%)',
+                }}
+              >
+                <Brain className="h-6 w-6 text-sky-300" />
               </div>
               <div>
-                <p className="text-sm font-bold text-white">Daily Quiz</p>
-                <p className="text-xs text-slate-400">
-                  {profile.stats.totalQuestionsCount} trivia questions ready
+                <p className="text-sm font-extrabold text-white">Daily Quiz</p>
+                <p className="mt-0.5 text-xs text-slate-400">
+                  {profile.stats.totalQuestionsCount} trivia challenges ready
                 </p>
               </div>
             </div>
-            <span className="text-slate-500">→</span>
+            <ChevronRight className="h-5 w-5 text-slate-500" />
           </button>
 
           <button
             type="button"
             onClick={() => handleQuickJump('spin')}
-            className="flex items-center justify-between rounded-2xl border border-slate-800 bg-slate-900/75 p-4 text-left transition hover:border-fuchsia-500/40 active:scale-[0.99]"
+            className="glass-card btn-3d-option flex items-center justify-between rounded-2xl p-4 text-left hover:border-fuchsia-400/45"
           >
             <div className="flex items-center gap-3.5">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-fuchsia-500/15 text-xl ring-1 ring-fuchsia-500/30">
-                🎡
+              <div
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-fuchsia-400/40"
+                style={{
+                  background:
+                    'linear-gradient(135deg, rgba(232,121,249,0.28) 0%, rgba(124,58,237,0.25) 100%)',
+                }}
+              >
+                <Disc3 className="h-6 w-6 text-fuchsia-300" />
               </div>
               <div>
-                <p className="text-sm font-bold text-white">Lucky Spin</p>
-                <p className="text-xs text-slate-400">
-                  Spin the wheel for bonus points &amp; energy
+                <p className="text-sm font-extrabold text-white">Lucky Spin</p>
+                <p className="mt-0.5 text-xs text-slate-400">
+                  Spin the golden wheel for bonus points &amp; energy
                 </p>
               </div>
             </div>
-            <span className="text-slate-500">→</span>
+            <ChevronRight className="h-5 w-5 text-slate-500" />
           </button>
 
           <button
             type="button"
             onClick={() => handleQuickJump('earn')}
-            className="flex items-center justify-between rounded-2xl border border-slate-800 bg-slate-900/75 p-4 text-left transition hover:border-emerald-500/40 active:scale-[0.99]"
+            className="glass-card btn-3d-option flex items-center justify-between rounded-2xl p-4 text-left hover:border-emerald-400/45"
           >
             <div className="flex items-center gap-3.5">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/15 text-xl ring-1 ring-emerald-500/30">
-                ⚡
+              <div
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-emerald-400/40"
+                style={{
+                  background:
+                    'linear-gradient(135deg, rgba(52,211,153,0.28) 0%, rgba(5,150,105,0.25) 100%)',
+                }}
+              >
+                <Zap className="h-6 w-6 text-emerald-300" />
               </div>
               <div>
-                <p className="text-sm font-bold text-white">Earn &amp; Tasks</p>
-                <p className="text-xs text-slate-400">
+                <p className="text-sm font-extrabold text-white">
+                  Earn &amp; Tasks
+                </p>
+                <p className="mt-0.5 text-xs text-slate-400">
                   Watch rewarded ads &amp; claim bonus missions
                 </p>
               </div>
             </div>
-            <span className="text-slate-500">→</span>
+            <ChevronRight className="h-5 w-5 text-slate-500" />
           </button>
         </div>
       </section>

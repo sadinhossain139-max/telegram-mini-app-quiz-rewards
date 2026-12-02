@@ -1,9 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  AlertCircle,
+  AlertTriangle,
+  Brain,
+  CheckCircle2,
+  Disc3,
+  Home,
+  Info,
+  RefreshCw,
+  Users,
+  Zap,
+} from 'lucide-react';
+import {
   authenticateTelegram,
   claimDailyCheckIn,
   fetchAdStatus,
   fetchUserProfile,
+  getApiBaseLabel,
 } from './lib/api';
 import {
   impactOccurred,
@@ -15,6 +28,7 @@ import { QuizTab } from './components/QuizTab';
 import { SpinTab } from './components/SpinTab';
 import { EarnTab } from './components/EarnTab';
 import { FriendsTab } from './components/FriendsTab';
+import { Coin3D, EnergyBolt3D } from './components/GameIcons';
 import type {
   AdStatusResponse,
   ProfileResponse,
@@ -25,12 +39,16 @@ import type {
 
 const MAX_ENERGY = 5;
 
-const NAV_ITEMS: Array<{ id: TabId; label: string; icon: string }> = [
-  { id: 'home', label: 'Home', icon: '🏠' },
-  { id: 'quiz', label: 'Quiz', icon: '🧠' },
-  { id: 'spin', label: 'Spin', icon: '🎡' },
-  { id: 'earn', label: 'Earn', icon: '⚡' },
-  { id: 'friends', label: 'Friends', icon: '👥' },
+const NAV_ITEMS: Array<{
+  id: TabId;
+  label: string;
+  Icon: typeof Home;
+}> = [
+  { id: 'home', label: 'Home', Icon: Home },
+  { id: 'quiz', label: 'Quiz', Icon: Brain },
+  { id: 'spin', label: 'Spin', Icon: Disc3 },
+  { id: 'earn', label: 'Earn', Icon: Zap },
+  { id: 'friends', label: 'Friends', Icon: Users },
 ];
 
 function getInitials(firstName: string): string {
@@ -181,9 +199,10 @@ export function App() {
     100,
     Math.max(0, (energyValue / MAX_ENERGY) * 100)
   );
+  const apiBaseLabel = getApiBaseLabel();
 
   return (
-    <div className="min-h-dvh bg-slate-950 text-slate-100">
+    <div className="game-bg relative min-h-screen text-slate-100">
       {/* Global Toast */}
       {toast && (
         <div
@@ -192,40 +211,58 @@ export function App() {
           className="pointer-events-none fixed inset-x-0 top-3 z-50 mx-auto max-w-md px-4"
         >
           <div
-            className={`rounded-xl border px-3.5 py-2.5 text-center text-xs font-semibold shadow-2xl backdrop-blur-md ${
+            className={`flex items-center justify-center gap-2 rounded-2xl border px-4 py-2.5 text-xs font-bold shadow-2xl ${
               toast.type === 'success'
-                ? 'border-emerald-400/40 bg-emerald-950/90 text-emerald-100'
+                ? 'border-emerald-400/45 bg-emerald-950/95 text-emerald-100'
                 : toast.type === 'error'
-                  ? 'border-rose-400/40 bg-rose-950/90 text-rose-100'
-                  : 'border-sky-400/40 bg-slate-900/95 text-sky-100'
+                  ? 'border-rose-400/45 bg-rose-950/95 text-rose-100'
+                  : 'border-sky-400/45 bg-slate-900/95 text-sky-100'
             }`}
           >
-            {toast.message}
+            {toast.type === 'success' ? (
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+            ) : toast.type === 'error' ? (
+              <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
+            ) : (
+              <Info className="h-4 w-4 shrink-0 text-sky-400" />
+            )}
+            <span>{toast.message}</span>
           </div>
         </div>
       )}
 
-      {/* Sticky Top Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
+      {/* Sticky Top Gaming HUD Bar */}
+      <header className="glass-hud sticky top-0 z-30">
         <div className="mx-auto max-w-md px-4 py-3">
           {profile ? (
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-3">
-                {/* Avatar + Name + Level */}
+                {/* Glowing Avatar Frame + Name + Level Pill */}
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-500 to-indigo-600 text-sm font-bold text-white shadow-md shadow-sky-500/20">
-                    {getInitials(profile.user.firstName)}
+                  <div className="relative shrink-0">
+                    <div
+                      className="flex h-11 w-11 items-center justify-center rounded-full p-[2px]"
+                      style={{
+                        background:
+                          'linear-gradient(135deg, #38bdf8 0%, #6366f1 55%, #f59e0b 100%)',
+                        boxShadow: '0 0 16px rgba(56, 189, 248, 0.35)',
+                      }}
+                    >
+                      <div className="flex h-full w-full items-center justify-center rounded-full bg-slate-950 text-xs font-extrabold tracking-tight text-white">
+                        {getInitials(profile.user.firstName)}
+                      </div>
+                    </div>
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <span className="truncate text-sm font-bold text-white">
+                      <span className="truncate text-sm font-extrabold tracking-tight text-white">
                         {profile.user.firstName}
                       </span>
-                      <span className="shrink-0 rounded-md bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-bold text-sky-300 ring-1 ring-sky-500/30">
-                        Lv. {profile.user.level}
+                      <span className="shrink-0 rounded-full border border-sky-400/40 bg-sky-500/20 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-sky-200">
+                        Lv.{profile.user.level}
                       </span>
                     </div>
-                    <p className="truncate text-[11px] text-slate-400">
+                    <p className="truncate text-[11px] font-medium text-slate-400">
                       {profile.user.username
                         ? `@${profile.user.username}`
                         : `ID ${profile.user.telegramId}`}
@@ -234,28 +271,42 @@ export function App() {
                   </div>
                 </div>
 
-                {/* Points Balance */}
-                <div className="shrink-0 rounded-xl border border-amber-500/25 bg-amber-500/10 px-3 py-1.5 text-right">
-                  <p className="text-[10px] font-medium uppercase tracking-wider text-amber-300/80">
-                    Points
-                  </p>
-                  <p className="text-sm font-extrabold leading-tight text-amber-300">
-                    🪙 {profile.user.points.toLocaleString()}
-                  </p>
+                {/* Golden Coin Counter Pill */}
+                <div
+                  className="flex shrink-0 items-center gap-2 rounded-2xl border border-amber-400/35 px-3 py-1.5"
+                  style={{
+                    background:
+                      'linear-gradient(180deg, rgba(245,158,11,0.18) 0%, rgba(180,83,9,0.14) 100%)',
+                    boxShadow:
+                      'inset 0 1px 0 rgba(254,240,138,0.28), 0 4px 14px rgba(245,158,11,0.16)',
+                  }}
+                >
+                  <Coin3D className="h-6 w-6 shrink-0" />
+                  <div className="text-right leading-none">
+                    <p className="text-[9px] font-bold uppercase tracking-wider text-amber-200/80">
+                      Points
+                    </p>
+                    <p className="mt-0.5 text-sm font-extrabold tabular-nums text-amber-300">
+                      {profile.user.points.toLocaleString()}
+                    </p>
+                  </div>
                 </div>
               </div>
 
-              {/* Energy Bar (energy/5) */}
+              {/* Glowing Cyan Energy Progress Bar */}
               <div>
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-medium text-slate-400">⚡ Energy</span>
-                  <span className="font-semibold text-cyan-300">
+                  <span className="inline-flex items-center gap-1 font-bold text-slate-300">
+                    <EnergyBolt3D className="h-3.5 w-3.5" />
+                    <span>Energy</span>
+                  </span>
+                  <span className="font-extrabold tabular-nums text-cyan-300">
                     {energyValue}/{MAX_ENERGY}
                   </span>
                 </div>
-                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-800">
+                <div className="mt-1.5 h-2 overflow-hidden rounded-full border border-white/10 bg-slate-900/90 p-[1px]">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-300 transition-all duration-300"
+                    className="energy-bar-fill h-full rounded-full transition-all duration-300"
                     style={{ width: `${energyPercent}%` }}
                   />
                 </div>
@@ -263,36 +314,76 @@ export function App() {
             </div>
           ) : (
             <div className="flex items-center justify-between py-1">
-              <span className="text-sm font-bold text-white">
-                Quiz &amp; Rewards
+              <div className="flex items-center gap-2">
+                <Coin3D className="h-6 w-6" />
+                <span className="text-sm font-extrabold tracking-tight text-white">
+                  Quiz &amp; Rewards
+                </span>
+              </div>
+              <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-300">
+                Mini App
               </span>
-              <span className="text-xs text-slate-400">Telegram Mini App</span>
             </div>
           )}
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-md px-4 pt-4 pb-24">
+      <main className="mx-auto max-w-md px-4 pt-4 pb-28">
         {loading && !profile && (
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-8 text-center">
-            <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-sky-400 border-t-transparent" />
-            <p className="mt-3 text-sm text-slate-400">
-              Authenticating with Telegram...
-            </p>
+          <div className="space-y-4">
+            <div className="glass-card rounded-3xl p-5">
+              <div className="flex items-center justify-between">
+                <div className="space-y-2">
+                  <div className="skeleton-shimmer h-5 w-40 rounded-lg" />
+                  <div className="skeleton-shimmer h-3 w-52 rounded-lg" />
+                </div>
+                <div className="skeleton-shimmer h-7 w-14 rounded-full" />
+              </div>
+              <div className="mt-4 grid grid-cols-3 gap-2.5">
+                {[1, 2, 3, 4, 5, 6].map((n) => (
+                  <div
+                    key={n}
+                    className="skeleton-shimmer h-20 rounded-2xl border border-white/5"
+                  />
+                ))}
+              </div>
+              <div className="skeleton-shimmer mt-3 h-16 rounded-2xl" />
+              <div className="skeleton-shimmer mt-4 h-12 rounded-2xl" />
+            </div>
           </div>
         )}
 
         {error && (
-          <div className="rounded-2xl border border-rose-500/30 bg-rose-950/40 p-4 text-sm text-rose-200">
-            <p className="font-semibold text-rose-100">Connection Error</p>
-            <p className="mt-1 text-xs text-rose-200/80">{error}</p>
+          <div className="glass-card rounded-3xl border-rose-500/40 p-5 text-sm">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-rose-400/35 bg-rose-500/15 text-rose-300">
+                <AlertTriangle className="h-5 w-5" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h2 className="text-sm font-extrabold text-rose-100">
+                  Connection Error
+                </h2>
+                <p className="mt-1 text-xs leading-relaxed text-rose-200/85">
+                  {error}
+                </p>
+                <div className="mt-2.5 rounded-xl border border-white/10 bg-slate-950/75 px-3 py-2">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    API Base URL
+                  </p>
+                  <p className="mt-0.5 break-all font-mono text-[11px] text-sky-300">
+                    {apiBaseLabel}
+                  </p>
+                </div>
+              </div>
+            </div>
             <button
               type="button"
               onClick={() => void loadSession()}
-              className="mt-3 rounded-lg bg-rose-500/20 px-3 py-1.5 text-xs font-semibold text-rose-100 hover:bg-rose-500/30"
+              className="btn-3d-primary mt-4 flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xs font-extrabold"
             >
-              Retry
+              <RefreshCw className="h-4 w-4" />
+              <span>Retry Connection</span>
             </button>
           </div>
         )}
@@ -355,28 +446,48 @@ export function App() {
         )}
       </main>
 
-      {/* Fixed Bottom 5-Tab Navigation Bar */}
+      {/* Floating Pill-Style Bottom Navigation Dock */}
       <nav
         aria-label="Primary navigation"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-800/90 bg-slate-950/95 backdrop-blur-md"
+        className="pointer-events-none fixed inset-x-0 bottom-3 z-40 px-3"
       >
-        <div className="mx-auto grid max-w-md grid-cols-5 px-2 py-1.5">
-          {NAV_ITEMS.map((item) => {
-            const isActive = activeTab === item.id;
+        <div className="glass-dock pointer-events-auto mx-auto grid max-w-md grid-cols-5 gap-1 rounded-3xl p-1.5">
+          {NAV_ITEMS.map(({ id, label, Icon }) => {
+            const isActive = activeTab === id;
             return (
               <button
-                key={item.id}
+                key={id}
                 type="button"
-                onClick={() => handleTabChange(item.id)}
-                className={`flex flex-col items-center justify-center rounded-xl py-1.5 transition-colors ${
+                onClick={() => handleTabChange(id)}
+                className={`relative flex flex-col items-center justify-center rounded-2xl py-2 transition-all ${
                   isActive
-                    ? 'bg-sky-500/15 text-sky-300'
+                    ? 'text-white'
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
+                style={
+                  isActive
+                    ? {
+                        background:
+                          'linear-gradient(180deg, rgba(56,189,248,0.28) 0%, rgba(99,102,241,0.22) 100%)',
+                        boxShadow:
+                          'inset 0 1px 0 rgba(186,230,253,0.45), 0 0 18px rgba(56,189,248,0.28)',
+                        border: '1px solid rgba(56,189,248,0.4)',
+                      }
+                    : { border: '1px solid transparent' }
+                }
               >
-                <span className="text-lg leading-none">{item.icon}</span>
-                <span className="mt-1 text-[10px] font-semibold">
-                  {item.label}
+                <Icon
+                  className={`h-5 w-5 transition-transform ${
+                    isActive ? 'scale-110 text-sky-300' : 'text-slate-400'
+                  }`}
+                  strokeWidth={isActive ? 2.4 : 2}
+                />
+                <span
+                  className={`mt-1 text-[10px] font-bold tracking-tight ${
+                    isActive ? 'text-sky-100' : 'text-slate-400'
+                  }`}
+                >
+                  {label}
                 </span>
               </button>
             );
